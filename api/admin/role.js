@@ -1,3 +1,4 @@
+
 import { sql } from "../_lib/db.js";
 
 import {
@@ -15,9 +16,7 @@ export default async function handler(req, res) {
 
     const admin = await requireUser(req, res, sql);
 
-    if (!admin) {
-        return;
-    }
+    if (!admin) return;
 
     if (admin.role !== "Admin") {
         return sendJson(res, 403, {
@@ -27,7 +26,7 @@ export default async function handler(req, res) {
 
     const body = getBody(req);
 
-    const userId = cleanText(body.userId, 64);
+    const userId = cleanText(String(body.userId ?? ""), 64);
     const role = cleanText(body.role, 20);
 
     const allowedRoles = [
@@ -37,9 +36,18 @@ export default async function handler(req, res) {
         "Web.Dev"
     ];
 
-    if (!userId || !allowedRoles.includes(role)) {
+    if (
+        !/^[1-9]\d*$/.test(userId) ||
+        !allowedRoles.includes(role)
+    ) {
         return sendJson(res, 400, {
             error: "Некорректный ID пользователя или роль"
+        });
+    }
+
+    if (String(admin.id) === userId) {
+        return sendJson(res, 400, {
+            error: "Нельзя изменять собственную роль"
         });
     }
 
@@ -51,7 +59,8 @@ export default async function handler(req, res) {
             RETURNING
                 id,
                 nickname,
-                role
+                role,
+                banned
         `;
 
         if (!users.length) {
@@ -65,7 +74,7 @@ export default async function handler(req, res) {
         });
 
     } catch (error) {
-        console.error(error);
+        console.error("Admin role error:", error);
 
         return sendJson(res, 500, {
             error: "Не удалось изменить роль"
