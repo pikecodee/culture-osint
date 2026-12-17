@@ -1,5 +1,5 @@
-import bcrypt from "bcryptjs";
 
+import bcrypt from "bcryptjs";
 import { sql } from "../_lib/db.js";
 
 import {
@@ -52,13 +52,19 @@ export default async function handler(req, res) {
                 nickname,
                 email,
                 password_hash,
-                role
+                role,
+                bio,
+                avatar,
+                banned
             )
             VALUES (
                 ${nickname},
                 ${email},
                 ${passwordHash},
-                'User'
+                'User',
+                '',
+                '',
+                FALSE
             )
             RETURNING
                 id,
@@ -66,14 +72,14 @@ export default async function handler(req, res) {
                 email,
                 role,
                 bio,
-                avatar_url,
+                avatar,
+                banned,
                 created_at
         `;
 
         const user = users[0];
 
         const token = await createSession(user.id);
-
         setSessionCookie(res, token);
 
         return sendJson(res, 201, {
@@ -87,7 +93,7 @@ export default async function handler(req, res) {
             });
         }
 
-        console.error(error);
+        console.error("Registration error:", error);
 
         return sendJson(res, 500, {
             error: "Не удалось создать аккаунт"
