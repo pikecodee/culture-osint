@@ -1,3 +1,4 @@
+
 import { sql } from "../_lib/db.js";
 
 import {
@@ -11,7 +12,10 @@ import {
 export default async function handler(req, res) {
     const id = req.query.id;
 
-    if (typeof id !== "string") {
+    if (
+        typeof id !== "string" ||
+        !/^[1-9]\d*$/.test(id)
+    ) {
         return sendJson(res, 400, {
             error: "Некорректный ID темы"
         });
@@ -24,10 +28,12 @@ export default async function handler(req, res) {
                 SELECT
                     t.id,
                     t.title,
-                    t.body,
+                    t.content,
                     t.created_at,
+                    u.id AS user_id,
                     u.nickname,
-                    u.role
+                    u.role,
+                    u.banned
                 FROM topics t
                 JOIN users u ON u.id = t.user_id
                 WHERE t.id = ${id}
@@ -43,10 +49,12 @@ export default async function handler(req, res) {
             const comments = await sql`
                 SELECT
                     c.id,
-                    c.body,
+                    c.content,
                     c.created_at,
+                    u.id AS user_id,
                     u.nickname,
-                    u.role
+                    u.role,
+                    u.banned
                 FROM comments c
                 JOIN users u ON u.id = c.user_id
                 WHERE c.topic_id = ${id}
@@ -60,7 +68,7 @@ export default async function handler(req, res) {
             });
 
         } catch (error) {
-            console.error(error);
+            console.error("Topic GET error:", error);
 
             return sendJson(res, 500, {
                 error: "Не удалось загрузить тему"
@@ -72,16 +80,14 @@ export default async function handler(req, res) {
     if (req.method === "POST") {
         const user = await requireUser(req, res, sql);
 
-        if (!user) {
-            return;
-        }
+        if (!user) return;
 
         const content = cleanText(
-            getBody(req).body,
+            getBody(req).content,
             3000
         );
 
-        if (!content) {
+        if (content.length < 1) {
             return sendJson(res, 400, {
                 error: "Комментарий не может быть пустым"
             });
@@ -105,7 +111,7 @@ export default async function handler(req, res) {
                 INSERT INTO comments (
                     topic_id,
                     user_id,
-                    body
+                    content
                 )
                 VALUES (
                     ${id},
@@ -114,16 +120,22 @@ export default async function handler(req, res) {
                 )
                 RETURNING
                     id,
-                    body,
+                    content,
                     created_at
             `;
 
             return sendJson(res, 201, {
-                comment: comments[0]
+                comment: {
+                    ...comments[0],
+                    user_id: user.id,
+                    nickname: user.nickname,
+                    role: user.role,
+                    banned: user.banned
+                }
             });
 
         } catch (error) {
-            console.error(error);
+            console.error("Topic POST error:", error);
 
             return sendJson(res, 500, {
                 error: "Не удалось добавить комментарий"
