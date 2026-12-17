@@ -1,3 +1,4 @@
+
 import { sql } from "./_lib/db.js";
 
 import {
@@ -18,22 +19,22 @@ export default async function handler(req, res) {
                 SELECT
                     t.id,
                     t.title,
-                    t.body,
+                    t.content,
                     t.created_at,
+                    u.id AS user_id,
                     u.nickname,
-                    u.role
+                    u.role,
+                    u.banned
                 FROM topics t
                 JOIN users u ON u.id = t.user_id
                 ORDER BY t.created_at DESC
                 LIMIT 100
             `;
 
-            return sendJson(res, 200, {
-                topics
-            });
+            return sendJson(res, 200, { topics });
 
         } catch (error) {
-            console.error(error);
+            console.error("Topics GET error:", error);
 
             return sendJson(res, 500, {
                 error: "Не удалось загрузить темы"
@@ -45,9 +46,7 @@ export default async function handler(req, res) {
     if (req.method === "POST") {
         const user = await requireUser(req, res, sql);
 
-        if (!user) {
-            return;
-        }
+        if (!user) return;
 
         if (!isStaff(user)) {
             return sendJson(res, 403, {
@@ -58,7 +57,7 @@ export default async function handler(req, res) {
         const body = getBody(req);
 
         const title = cleanText(body.title, 120);
-        const content = cleanText(body.body, 10000);
+        const content = cleanText(body.content, 10000);
 
         if (title.length < 3 || content.length < 3) {
             return sendJson(res, 400, {
@@ -71,7 +70,7 @@ export default async function handler(req, res) {
                 INSERT INTO topics (
                     user_id,
                     title,
-                    body
+                    content
                 )
                 VALUES (
                     ${user.id},
@@ -81,7 +80,7 @@ export default async function handler(req, res) {
                 RETURNING
                     id,
                     title,
-                    body,
+                    content,
                     created_at
             `;
 
@@ -90,7 +89,7 @@ export default async function handler(req, res) {
             });
 
         } catch (error) {
-            console.error(error);
+            console.error("Topics POST error:", error);
 
             return sendJson(res, 500, {
                 error: "Не удалось создать тему"
