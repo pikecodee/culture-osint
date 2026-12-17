@@ -17,7 +17,7 @@ function getSecret() {
     const secret = process.env.SESSION_SECRET;
 
     if (!secret || secret.length < 32) {
-        throw new Error("SESSION_SECRET is not configured correctly");
+        throw new Error("SESSION_SECRET is not configured");
     }
 
     return encoder.encode(secret);
@@ -41,14 +41,18 @@ export default async function handler(req, res) {
     const password = getBody(req).password;
     const expected = process.env.ADMIN_PANEL_PASSWORD;
 
+    if (!expected || typeof password !== "string") {
+        return sendJson(res, 401, {
+            error: "Неверный пароль AUI"
+        });
+    }
+
+    const passwordBuffer = Buffer.from(password);
+    const expectedBuffer = Buffer.from(expected);
+
     if (
-        typeof password !== "string" ||
-        !expected ||
-        password.length !== expected.length ||
-        !timingSafeEqual(
-            Buffer.from(password),
-            Buffer.from(expected)
-        )
+        passwordBuffer.length !== expectedBuffer.length ||
+        !timingSafeEqual(passwordBuffer, expectedBuffer)
     ) {
         return sendJson(res, 401, {
             error: "Неверный пароль AUI"
@@ -72,8 +76,7 @@ export default async function handler(req, res) {
 
         return sendJson(res, 200, {
             ok: true,
-            message: "Доступ к AUI разрешён",
-            expiresIn: 900
+            message: "Доступ к AUI разрешён"
         });
 
     } catch (error) {
