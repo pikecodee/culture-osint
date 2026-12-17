@@ -1,13 +1,48 @@
 
+import { jwtVerify } from "jose";
 import { sql } from "../_lib/db.js";
 
 import {
-    cleanText,
     getBody,
     methodNotAllowed,
     requireUser,
     sendJson
 } from "../_lib/auth.js";
+
+const encoder = new TextEncoder();
+
+async function checkAui(req, res, admin) {
+    const token = req.cookies?.culture_admin_access;
+
+    if (!token) {
+        sendJson(res, 401, {
+            error: "Сначала откройте AUI"
+        });
+        return false;
+    }
+
+    try {
+        const { payload } = await jwtVerify(
+            token,
+            encoder.encode(process.env.SESSION_SECRET)
+        );
+
+        if (
+            payload.purpose !== "aui" ||
+            String(payload.sub) !== String(admin.id)
+        ) {
+            throw new Error("Invalid AUI token");
+        }
+
+        return true;
+
+    } catch {
+        sendJson(res, 401, {
+            error: "Доступ к AUI истёк"
+        });
+        return false;
+    }
+}
 
 export default async function handler(req, res) {
     if (req.method !== "PATCH") {
@@ -24,10 +59,12 @@ export default async function handler(req, res) {
         });
     }
 
+    if (!(await checkAui(req, res, admin))) return;
+
     const body = getBody(req);
 
-    const userId = cleanText(String(body.userId ?? ""), 64);
-    const role = cleanText(body.role, 20);
+    const userId = String(body.userId ?? "");
+    const role = body.role;
 
     const allowedRoles = [
         "User",
