@@ -1,3 +1,4 @@
+
 import { sql } from "../_lib/db.js";
 
 import {
@@ -12,7 +13,10 @@ export default async function handler(req, res) {
 
     const id = req.query.id;
 
-    if (typeof id !== "string") {
+    if (
+        typeof id !== "string" ||
+        !/^[1-9]\d*$/.test(id)
+    ) {
         return sendJson(res, 400, {
             error: "Некорректный ID"
         });
@@ -25,7 +29,8 @@ export default async function handler(req, res) {
                 nickname,
                 role,
                 bio,
-                avatar_url,
+                avatar,
+                banned,
                 created_at
             FROM users
             WHERE id = ${id}
@@ -42,6 +47,7 @@ export default async function handler(req, res) {
             SELECT
                 id,
                 title,
+                content,
                 created_at
             FROM topics
             WHERE user_id = ${id}
@@ -55,7 +61,7 @@ export default async function handler(req, res) {
         });
 
     } catch (error) {
-        console.error(error);
+        console.error("User profile error:", error);
 
         return sendJson(res, 500, {
             error: "Не удалось загрузить профиль"
