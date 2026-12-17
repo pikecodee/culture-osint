@@ -1,0 +1,1466 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b0a">
+<meta name="description" content="CULTURE OSINT — каталог инструментов Open Source Intelligence.">
+<title>CULTURE OSINT | Intelligence Platform</title>
+
+<style>
+:root {
+    --bg: #080b0a;
+    --panel: #101713;
+    --panel2: #141e18;
+    --green: #39ff88;
+    --green2: #20b963;
+    --text: #e8f5ed;
+    --muted: #82948a;
+    --border: #20352a;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Consolas, "Courier New", monospace;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button, input {
+    font: inherit;
+}
+
+/* HEADER */
+
+header {
+    height: 75px;
+    background: rgba(8,11,10,.94);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(15px);
+}
+
+.nav {
+    max-width: 1250px;
+    height: 100%;
+    margin: auto;
+    padding: 0 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 21px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.logo span {
+    color: var(--green);
+}
+
+.logo-icon {
+    width: 43px;
+    height: 43px;
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 2;
+    filter: drop-shadow(0 0 7px var(--green));
+    animation: radar 8s linear infinite;
+}
+
+@keyframes radar {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.nav-links {
+    display: flex;
+    gap: 25px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.nav-links a {
+    position: relative;
+    transition: .25s;
+}
+
+.nav-links a:hover {
+    color: var(--green);
+}
+
+.nav-links a::after {
+    content: "";
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--green);
+    transition: .3s;
+}
+
+.nav-links a:hover::after {
+    width: 100%;
+}
+
+/* HERO */
+
+.hero {
+    min-height: 570px;
+    display: flex;
+    align-items: center;
+    background:
+        linear-gradient(90deg, #080b0a 10%, rgba(8,11,10,.8)),
+        repeating-linear-gradient(
+            0deg, transparent, transparent 39px,
+            rgba(57,255,136,.035) 40px
+        ),
+        repeating-linear-gradient(
+            90deg, transparent, transparent 39px,
+            rgba(57,255,136,.035) 40px
+        );
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    width: 450px;
+    height: 450px;
+    right: 5%;
+    top: 10%;
+    border: 1px solid #39ff8810;
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 35px #39ff8807,
+        0 0 0 75px #39ff8805,
+        0 0 80px #39ff8810;
+    pointer-events: none;
+}
+
+.hero-content {
+    max-width: 1250px;
+    width: 100%;
+    margin: auto;
+    padding: 60px 25px;
+    position: relative;
+    z-index: 1;
+}
+
+.status {
+    color: var(--green);
+    font-size: 12px;
+    letter-spacing: 3px;
+    margin-bottom: 25px;
+}
+
+.status::before {
+    content: "● ";
+    animation: blink 1.5s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: .2; }
+}
+
+.hero h1 {
+    font-size: clamp(45px, 8vw, 95px);
+    line-height: 1.05;
+    letter-spacing: -4px;
+}
+
+.hero h1 span {
+    color: var(--green);
+    text-shadow: 0 0 30px #39ff8850;
+}
+
+.hero p {
+    color: var(--muted);
+    max-width: 620px;
+    margin-top: 25px;
+    line-height: 1.8;
+    font-size: 15px;
+}
+
+/* BUTTONS */
+
+.buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 35px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 14px 22px;
+    border: 1px solid var(--green);
+    color: var(--green);
+    background: transparent;
+    cursor: pointer;
+    transition: all .25s ease;
+    display: inline-block;
+    font-size: 13px;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn.primary {
+    background: var(--green);
+    color: #07120b;
+    font-weight: bold;
+}
+
+.btn:hover {
+    transform: translateY(-4px) scale(1.03);
+    box-shadow: 0 0 15px #39ff8870,
+                0 0 35px #39ff8830;
+    background: var(--green);
+    color: #07120b;
+}
+
+.btn:active {
+    transform: scale(.96);
+}
+
+.btn::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 70%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #ffffff45,
+        transparent
+    );
+    transform: skewX(-25deg);
+}
+
+.btn:hover::after {
+    left: 150%;
+    transition: left .65s ease;
+}
+
+/* STATS */
+
+.container {
+    max-width: 1250px;
+    margin: auto;
+    padding: 65px 25px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 15px;
+    margin-top: 35px;
+}
+
+.stat {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 22px;
+    transition: .3s;
+}
+
+.stat:hover {
+    border-color: var(--green);
+    box-shadow: 0 0 20px #39ff8815;
+    transform: translateY(-4px);
+}
+
+.stat strong {
+    color: var(--green);
+    font-size: 28px;
+    display: block;
+}
+
+.stat small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* SECTION */
+
+.section-label {
+    color: var(--green);
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+}
+
+.section-title {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.section-description {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* SEARCH */
+
+.catalog-tools {
+    margin-top: 35px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.search {
+    width: 100%;
+    padding: 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    outline: none;
+    color: white;
+    transition: .3s;
+}
+
+.search:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 15px #39ff8820;
+}
+
+.categories {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.category {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 10px 15px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all .25s ease;
+}
+
+.category:hover,
+.category.active {
+    border-color: var(--green);
+    color: var(--green);
+    box-shadow: 0 0 12px #39ff8840;
+    transform: translateY(-3px);
+}
+
+.category:active {
+    transform: scale(.95);
+}
+
+/* TOOLS */
+
+.tools-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 16px;
+    margin-top: 25px;
+}
+
+.tool {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 22px;
+    transition: transform .3s ease,
+                border-color .3s ease,
+                box-shadow .3s ease;
+    display: flex;
+    flex-direction: column;
+    min-height: 250px;
+    animation: appear .4s ease both;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.tool:hover {
+    border-color: var(--green);
+    transform: translateY(-7px);
+    box-shadow: 0 8px 30px #39ff8818;
+}
+
+.tool-category {
+    font-size: 10px;
+    color: var(--green);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.tool h3 {
+    font-size: 20px;
+    margin: 18px 0 10px;
+}
+
+.tool p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.tool-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 22px;
+}
+
+.tool-bottom button {
+    background: transparent;
+    color: var(--green);
+    border: none;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.tool-bottom button:hover {
+    text-shadow: 0 0 12px var(--green);
+    transform: translateX(4px);
+}
+
+.tool-bottom a {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.tool-bottom a:hover {
+    color: var(--green);
+}
+
+/* GUIDES */
+
+.guides {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 16px;
+    margin-top: 30px;
+}
+
+.guide {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 25px;
+    transition: .3s;
+}
+
+.guide:hover {
+    border-color: var(--green);
+    transform: translateY(-4px);
+}
+
+.guide h3 {
+    color: var(--green);
+    margin-bottom: 15px;
+}
+
+.guide p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+    margin-bottom: 10px;
+}
+
+.guide pre {
+    background: #050806;
+    border: 1px solid var(--border);
+    padding: 15px;
+    margin-top: 15px;
+    overflow-x: auto;
+    color: var(--green);
+    font-size: 12px;
+    white-space: pre-wrap;
+}
+
+.guide a {
+    color: var(--green);
+    text-decoration: underline;
+}
+
+/* NOTICE */
+
+.notice {
+    border: 1px solid #665b29;
+    background: #17170e;
+    padding: 20px;
+    margin-top: 30px;
+    color: #d8d1a0;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* FOOTER */
+
+footer {
+    border-top: 1px solid var(--border);
+    padding: 35px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    background: #070a08;
+}
+
+footer span {
+    color: var(--green);
+}
+
+/* MODAL */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.85);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal.active {
+    display: flex;
+    animation: modalFade .2s ease;
+}
+
+@keyframes modalFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal-content {
+    width: 100%;
+    max-width: 650px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: var(--panel);
+    border: 1px solid var(--green);
+    padding: 30px;
+    box-shadow: 0 0 35px #39ff8820;
+    animation: modalUp .3s ease;
+}
+
+@keyframes modalUp {
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-content h2 {
+    color: var(--green);
+    margin-bottom: 15px;
+}
+
+.modal-content p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 12px 0;
+}
+
+.modal-content pre {
+    padding: 15px;
+    background: #050806;
+    color: var(--green);
+    overflow-x: auto;
+    white-space: pre-wrap;
+    margin: 15px 0;
+}
+
+.close {
+    float: right;
+    color: white;
+    background: none;
+    border: none;
+    font-size: 23px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.close:hover {
+    color: var(--green);
+    transform: rotate(90deg);
+}
+
+.empty {
+    grid-column: 1/-1;
+    color: var(--muted);
+    padding: 30px;
+    text-align: center;
+    border: 1px dashed var(--border);
+}
+
+/* MOBILE */
+
+@media(max-width:900px) {
+    .tools-grid {
+        grid-template-columns: repeat(2,1fr);
+    }
+}
+
+@media(max-width:600px) {
+    .nav {
+        padding: 10px 15px;
+        height: auto;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .nav-links {
+        gap: 13px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .tools-grid,
+    .guides,
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .hero h1 {
+        letter-spacing: -2px;
+    }
+
+    .section-title {
+        font-size: 24px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+
+/* AUI ADMIN PANEL */
+.aui-nav-button{background:transparent;border:1px solid var(--green);color:var(--green);padding:9px 15px;cursor:pointer;font-weight:bold;letter-spacing:1px;transition:.2s}
+.aui-nav-button:hover{background:var(--green);color:#061009;box-shadow:0 0 18px #39ff8840}
+.aui-overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:1000;display:none;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(8px)}
+.aui-overlay.active{display:flex}
+.aui-box{width:min(100%,980px);max-height:90vh;overflow:auto;background:#0c120e;border:1px solid var(--border);box-shadow:0 0 45px #39ff8818;padding:24px;position:relative}
+.aui-box h2,.aui-box h3{color:var(--green);margin-bottom:16px}
+.aui-close{position:absolute;right:14px;top:10px;background:none;border:0;color:var(--muted);font-size:28px;cursor:pointer}
+.aui-field{width:100%;padding:13px;background:#080d0a;border:1px solid var(--border);color:var(--text);outline:none;margin:8px 0 14px}
+.aui-action{padding:10px 14px;border:1px solid var(--green);background:#102017;color:var(--green);cursor:pointer;margin:3px}
+.aui-action:hover{background:var(--green);color:#061009}
+.aui-danger{border-color:#ff4545;color:#ff7777}
+.aui-muted{color:var(--muted);font-size:12px;line-height:1.6}
+.aui-error{color:#ff7777;min-height:20px;margin:8px 0}
+.aui-user-list{display:grid;gap:10px;margin-top:18px}
+.aui-user{display:grid;grid-template-columns:minmax(140px,1fr) minmax(100px,150px) minmax(140px,1fr) auto;gap:10px;align-items:center;background:#101913;border:1px solid var(--border);padding:12px}
+.aui-user-name{overflow-wrap:anywhere}
+.aui-role{color:var(--green);font-size:12px}
+.aui-badge-ban,.ban-badge{display:inline-block;background:#b51f2a;color:white;border-radius:4px;padding:3px 7px;font-size:11px;font-weight:bold;margin-left:7px;vertical-align:middle}
+.aui-status{color:var(--muted);font-size:12px}
+@media(max-width:700px){.aui-user{grid-template-columns:1fr 1fr}.nav-links{align-items:center}.aui-box{padding:18px}}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="nav">
+
+        <a class="logo" href="#home">
+
+            <svg class="logo-icon" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="43"/>
+                <circle cx="50" cy="50" r="30"/>
+                <circle cx="50" cy="50" r="15"/>
+                <circle cx="50" cy="50" r="4" fill="#39ff88"/>
+                <path d="M50 0V100 M0 50H100"/>
+                <path d="M20 20L80 80 M80 20L20 80" opacity=".35"/>
+                <path d="M50 50L83 15" stroke-width="3"/>
+            </svg>
+
+            <span>[</span> CULTURE OSINT <span>]</span>
+
+        </a>
+
+        <nav class="nav-links">
+            <a href="#home">Главная</a>
+            <a href="#catalog">Инструменты</a>
+            <a href="#guides">Инструкции</a>
+            <a href="#contacts">Контакты</a>
+            <button class="aui-nav-button" id="auiOpenButton" type="button">AUI</button>
+        </nav>
+
+    </div>
+</header>
+
+<section class="hero" id="home">
+
+    <div class="hero-content">
+
+        <div class="status">
+            SYSTEM ONLINE / OPEN SOURCE INTELLIGENCE
+        </div>
+
+        <h1>
+            CULTURE<br>
+            <span>OSINT.</span>
+        </h1>
+
+        <p>
+            Платформа инструментов Open Source Intelligence.
+            Исследуй открытые источники, анализируй домены,
+            изучай цифровую инфраструктуру и используй
+            профессиональные инструменты с открытым кодом.
+        </p>
+
+        <div class="buttons">
+
+            <a class="btn primary" href="#catalog">
+                ОТКРЫТЬ КАТАЛОГ →
+            </a>
+
+            <a class="btn"
+               href="https://t.me/cuIture_osint"
+               target="_blank"
+               rel="noopener noreferrer">
+                TELEGRAM CHANNEL
+            </a>
+
+        </div>
+
+        <div class="stats">
+
+            <div class="stat">
+                <strong id="toolCount">0</strong>
+                <small>ИНСТРУМЕНТОВ В КАТАЛОГЕ</small>
+            </div>
+
+            <div class="stat">
+                <strong>GITHUB</strong>
+                <small>OPEN SOURCE PROJECTS</small>
+            </div>
+
+            <div class="stat">
+                <strong>24/7</strong>
+                <small>ДОСТУП К САЙТУ</small>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- CATALOG -->
+
+<section class="container" id="catalog">
+
+    <div class="section-label">// DATABASE / 001</div>
+
+    <h2 class="section-title">OSINT TOOLS DATABASE</h2>
+
+    <p class="section-description">
+        Каталог инструментов из открытых GitHub-репозиториев.
+        Выбери категорию или найди инструмент через поиск.
+    </p>
+
+    <div class="catalog-tools">
+
+        <input
+            class="search"
+            id="search"
+            placeholder="> Поиск инструмента..."
+            autocomplete="off"
+        >
+
+        <div class="categories" id="categories"></div>
+
+    </div>
+
+    <div class="tools-grid" id="tools"></div>
+
+</section>
+
+<!-- GUIDES -->
+
+<section class="container" id="guides">
+
+    <div class="section-label">// KNOWLEDGE BASE / 002</div>
+
+    <h2 class="section-title">INSTALLATION & GUIDES</h2>
+
+    <p class="section-description">
+        Инструкции для установки и запуска инструментов.
+        Используй утилиты только для собственных ресурсов
+        или систем, на проверку которых есть разрешение.
+    </p>
+
+    <div class="guides">
+
+        <div class="guide">
+            <h3>01 / Подготовка Windows</h3>
+
+            <p>
+                Для работы с большинством GitHub-проектов
+                понадобятся Git, Python и Go.
+            </p>
+
+            <p>
+                <a href="https://git-scm.com/downloads" target="_blank">Git</a><br>
+                <a href="https://www.python.org/downloads/" target="_blank">Python</a><br>
+                <a href="https://go.dev/dl/" target="_blank">Golang</a>
+            </p>
+
+            <pre>git --version
+python --version
+go version</pre>
+        </div>
+
+        <div class="guide">
+            <h3>02 / Загрузка проекта</h3>
+
+            <p>
+                Открой PowerShell и перейди в папку,
+                в которую хочешь скачать проект.
+            </p>
+
+            <pre>cd Desktop
+git clone https://github.com/projectdiscovery/subfinder.git
+cd subfinder</pre>
+
+            <p>
+                После загрузки прочитай README.md.
+            </p>
+        </div>
+
+        <div class="guide">
+            <h3>03 / Subfinder</h3>
+
+            <p>
+                Пассивный поиск поддоменов через публичные источники.
+                Применяй для собственных доменов.
+            </p>
+
+            <pre>go install -v github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest
+
+subfinder -d example.com</pre>
+
+            <a href="https://github.com/projectdiscovery/subfinder"
+               target="_blank">GitHub →</a>
+        </div>
+
+        <div class="guide">
+            <h3>04 / DNSTwist</h3>
+
+            <p>
+                Поиск похожих доменных имён для защиты собственного бренда.
+            </p>
+
+            <pre>python -m pip install dnstwist
+
+dnstwist --registered example.com</pre>
+
+            <a href="https://github.com/elceef/dnstwist"
+               target="_blank">GitHub →</a>
+        </div>
+
+        <div class="guide">
+            <h3>05 / ExifTool</h3>
+
+            <p>
+                Просмотр метаданных собственных фотографий и документов.
+            </p>
+
+            <pre>exiftool my-photo.jpg</pre>
+
+            <a href="https://github.com/exiftool/exiftool"
+               target="_blank">GitHub →</a>
+        </div>
+
+        <div class="guide">
+            <h3>06 / HTTPX</h3>
+
+            <p>
+                Проверка доступности собственного веб-сайта
+                и получение HTTP-метаданных.
+            </p>
+
+            <pre>go install -v github.com/projectdiscovery/httpx/cmd/httpx@latest
+
+httpx -u https://example.com</pre>
+
+            <a href="https://github.com/projectdiscovery/httpx"
+               target="_blank">GitHub →</a>
+        </div>
+
+    </div>
+
+    <div class="notice">
+        <strong>ВНИМАНИЕ:</strong>
+        Используй инструменты только в законных целях:
+        для собственных ресурсов, учебных лабораторий
+        и систем, на проверку которых у тебя есть разрешение.
+        Не используй каталог для доксинга, преследования
+        или сбора чужих конфиденциальных данных.
+        Проверяй README и лицензию каждого проекта.
+    </div>
+
+</section>
+
+<!-- CONTACTS -->
+
+<section class="container" id="contacts">
+
+    <div class="section-label">// CONNECTION / 003</div>
+
+    <h2 class="section-title">CONTACT & COMMUNITY</h2>
+
+    <p class="section-description">
+        CULTURE OSINT — сообщество и база полезных инструментов.
+        Подписывайся на канал и следи за обновлениями.
+    </p>
+
+    <div class="buttons">
+
+        <a class="btn primary"
+           href="https://t.me/cuIture_osint"
+           target="_blank"
+           rel="noopener noreferrer">
+            TELEGRAM CHANNEL
+        </a>
+
+        <a class="btn"
+           href="https://t.me/pikecode"
+           target="_blank"
+           rel="noopener noreferrer">
+            CONTACT AUTHOR
+        </a>
+
+    </div>
+
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+
+    <p>© 2026 <span>CULTURE OSINT</span></p>
+
+    <p style="margin-top:8px">
+        OPEN SOURCE INTELLIGENCE PLATFORM
+    </p>
+
+    <p style="margin-top:8px">
+        ANALYZE. INVESTIGATE. DISCOVER.
+    </p>
+
+</footer>
+
+<!-- MODAL -->
+
+<div class="modal" id="modal">
+
+    <div class="modal-content">
+
+        <button class="close" onclick="closeModal()">×</button>
+
+        <div id="modalBody"></div>
+
+    </div>
+
+</div>
+
+<script>
+
+// DATABASE
+
+const database = [
+
+{
+name:"Subfinder",
+category:"Домены",
+language:"GO",
+description:"Пассивный поиск поддоменов через публичные источники.",
+github:"https://github.com/projectdiscovery/subfinder",
+install:"go install -v github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest",
+command:"subfinder -d example.com",
+info:"Инструмент помогает владельцам доменов составлять список обнаруженных поддоменов. Используй его для собственных доменов или разрешённых проверок."
+},
+
+{
+name:"OWASP Amass",
+category:"Домены",
+language:"GO",
+description:"Платформа для картирования внешней доменной инфраструктуры.",
+github:"https://github.com/owasp-amass/amass",
+install:"Установи Amass по инструкции официального README.",
+command:"amass enum -passive -d example.com",
+info:"Пассивный режим помогает исследовать публичные сведения о доменной инфраструктуре."
+},
+
+{
+name:"DNSX",
+category:"Домены",
+language:"GO",
+description:"Инструмент для DNS-запросов и проверки DNS-записей.",
+github:"https://github.com/projectdiscovery/dnsx",
+install:"go install -v github.com/projectdiscovery/dnsx/cmd/dnsx@latest",
+command:"dnsx -h",
+info:"Используется для диагностики и инвентаризации DNS собственного домена."
+},
+
+{
+name:"DNSTwist",
+category:"Домены",
+language:"PYTHON",
+description:"Поиск похожих доменных имён для защиты брендов.",
+github:"https://github.com/elceef/dnstwist",
+install:"python -m pip install dnstwist",
+command:"dnstwist --registered example.com",
+info:"Помогает выявлять потенциальные домены-двойники собственного бренда."
+},
+
+{
+name:"HTTPX",
+category:"Веб-анализ",
+language:"GO",
+description:"Проверка доступности веб-ресурсов и HTTP-метаданных.",
+github:"https://github.com/projectdiscovery/httpx",
+install:"go install -v github.com/projectdiscovery/httpx/cmd/httpx@latest",
+command:"httpx -u https://example.com",
+info:"Позволяет проверять доступность своего сайта и получать базовую информацию об HTTP-ответе."
+},
+
+{
+name:"FinalRecon",
+category:"Веб-анализ",
+language:"PYTHON",
+description:"Сбор технической информации о собственном веб-сайте.",
+github:"https://github.com/thewhiteh4t/FinalRecon",
+install:"git clone https://github.com/thewhiteh4t/FinalRecon.git\ncd FinalRecon\npip install -r requirements.txt",
+command:"python finalrecon.py --help",
+info:"Модульная утилита для ознакомления с публичными техническими сведениями веб-ресурса. Соблюдай ограничения доступа."
+},
+
+{
+name:"SpiderFoot",
+category:"Веб-анализ",
+language:"PYTHON",
+description:"Модульная платформа анализа публичной цифровой инфраструктуры.",
+github:"https://github.com/smicallef/spiderfoot",
+install:"git clone https://github.com/smicallef/spiderfoot.git\ncd spiderfoot\npip install -r requirements.txt",
+command:"python sf.py -h",
+info:"Перед запуском изучи модули и отключи функции, которые не нужны для разрешённого исследования."
+},
+
+{
+name:"ExifTool",
+category:"Метаданные",
+language:"PERL",
+description:"Просмотр и редактирование метаданных файлов.",
+github:"https://github.com/exiftool/exiftool",
+install:"Скачай официальную сборку для Windows.",
+command:"exiftool my-photo.jpg",
+info:"Используй для проверки собственных фотографий и документов перед публикацией."
+},
+
+{
+name:"Awesome OSINT",
+category:"Справочники",
+language:"COLLECTION",
+description:"Большая коллекция OSINT-ресурсов и полезных проектов.",
+github:"https://github.com/jivoi/awesome-osint",
+install:"Открой README репозитория.",
+command:"Изучи разделы и выбери подходящие инструменты.",
+info:"Справочник для поиска дополнительных проектов. Самостоятельно проверяй назначение и безопасность каждого инструмента."
+},
+
+{
+name:"Awesome OSINT Repositories",
+category:"Справочники",
+language:"COLLECTION",
+description:"Подборка GitHub-репозиториев, связанных с OSINT.",
+github:"https://github.com/osintshifu/awesome-osint-repos",
+install:"Открой репозиторий на GitHub.",
+command:"Просмотри README и категории.",
+info:"Каталог сторонних проектов. Проверяй актуальность и лицензии."
+},
+
+{
+name:"GitHub OSINT",
+category:"Справочники",
+language:"GITHUB",
+description:"Поиск открытых OSINT-проектов на GitHub.",
+github:"https://github.com/topics/osint",
+install:"Открой страницу GitHub Topics.",
+command:"Выбери интересующий репозиторий.",
+info:"Публичный список проектов по тематике OSINT. Это точка входа для дальнейшего изучения."
+}
+
+];
+
+// CATEGORIES
+
+const categories = [
+    "Все",
+    "Домены",
+    "Веб-анализ",
+    "Метаданные",
+    "Справочники"
+];
+
+let selectedCategory = "Все";
+
+const toolsContainer = document.getElementById("tools");
+const categoryContainer = document.getElementById("categories");
+const searchInput = document.getElementById("search");
+
+document.getElementById("toolCount").textContent = database.length;
+
+// RENDER CATEGORIES
+
+function renderCategories() {
+
+    categoryContainer.innerHTML = "";
+
+    categories.forEach(category => {
+
+        const button = document.createElement("button");
+
+        button.className =
+            "category " +
+            (selectedCategory === category ? "active" : "");
+
+        button.textContent = category;
+
+        button.onclick = () => {
+
+            selectedCategory = category;
+
+            renderCategories();
+            renderTools();
+
+        };
+
+        categoryContainer.appendChild(button);
+
+    });
+
+}
+
+// RENDER TOOLS
+
+function renderTools() {
+
+    const query = searchInput.value.toLowerCase();
+
+    const filtered = database.filter(tool => {
+
+        const categoryMatch =
+            selectedCategory === "Все" ||
+            tool.category === selectedCategory;
+
+        const searchMatch =
+            tool.name.toLowerCase().includes(query) ||
+            tool.description.toLowerCase().includes(query) ||
+            tool.category.toLowerCase().includes(query);
+
+        return categoryMatch && searchMatch;
+
+    });
+
+    toolsContainer.innerHTML = "";
+
+    if (!filtered.length) {
+
+        toolsContainer.innerHTML =
+            '<div class="empty">ИНСТРУМЕНТЫ НЕ НАЙДЕНЫ</div>';
+
+        return;
+
+    }
+
+    filtered.forEach(tool => {
+
+        const card = document.createElement("div");
+
+        card.className = "tool";
+
+        const category = document.createElement("div");
+        category.className = "tool-category";
+        category.textContent =
+            tool.category + " / " + tool.language;
+
+        const title = document.createElement("h3");
+        title.textContent = tool.name;
+
+        const description = document.createElement("p");
+        description.textContent = tool.description;
+
+        const bottom = document.createElement("div");
+        bottom.className = "tool-bottom";
+
+        const github = document.createElement("a");
+        github.href = tool.github;
+        github.target = "_blank";
+        github.rel = "noopener noreferrer";
+        github.textContent = "GITHUB ↗";
+
+        const details = document.createElement("button");
+        details.textContent = "Подробнее +";
+        details.onclick = () => openTool(tool);
+
+        bottom.append(github, details);
+
+        card.append(
+            category,
+            title,
+            description,
+            bottom
+        );
+
+        toolsContainer.appendChild(card);
+
+    });
+
+}
+
+// TOOL MODAL
+
+function openTool(tool) {
+
+    const body = document.getElementById("modalBody");
+
+    body.innerHTML = "";
+
+    const title = document.createElement("h2");
+    title.textContent = tool.name;
+
+    const description = document.createElement("p");
+    description.textContent = tool.description;
+
+    const info = document.createElement("p");
+    info.textContent = tool.info;
+
+    const installTitle = document.createElement("p");
+    installTitle.textContent = "УСТАНОВКА:";
+
+    const install = document.createElement("pre");
+    install.textContent = tool.install;
+
+    const commandTitle = document.createElement("p");
+    commandTitle.textContent = "ПРИМЕР / СПРАВКА:";
+
+    const command = document.createElement("pre");
+    command.textContent = tool.command;
+
+    const link = document.createElement("a");
+    link.className = "btn primary";
+    link.href = tool.github;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "ОТКРЫТЬ GITHUB ↗";
+
+    body.append(
+        title,
+        description,
+        info,
+        installTitle,
+        install,
+        commandTitle,
+        command,
+        link
+    );
+
+    document.getElementById("modal").classList.add("active");
+
+}
+
+function closeModal() {
+
+    document.getElementById("modal").classList.remove("active");
+
+}
+
+// MODAL EVENTS
+
+document.getElementById("modal").addEventListener("click", event => {
+
+    if (event.target.id === "modal") {
+        closeModal();
+    }
+
+});
+
+document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+        closeModal();
+    }
+
+});
+
+// SEARCH
+
+searchInput.addEventListener("input", renderTools);
+
+// START
+
+renderCategories();
+renderTools();
+
+</script>
+
+
+
+<!-- AUI AUTH + ADMIN PANEL -->
+<div class="aui-overlay" id="auiLoginOverlay" aria-hidden="true">
+  <div class="aui-box" style="max-width:430px">
+    <button class="aui-close" type="button" data-aui-close="auiLoginOverlay">×</button>
+    <div class="section-label">// ADMIN ACCESS</div>
+    <h2>ПАНЕЛЬ AUI</h2>
+    <p class="aui-muted">Введите серверный пароль доступа. Доступ дополнительно проверяется по роли Admin.</p>
+    <form id="auiLoginForm">
+      <label for="auiPassword">Пароль доступа</label>
+      <input class="aui-field" id="auiPassword" type="password" autocomplete="current-password" required maxlength="200" placeholder="Введите пароль">
+      <button class="aui-action" type="submit">ВОЙТИ →</button>
+    </form>
+    <div class="aui-error" id="auiLoginError" role="alert"></div>
+  </div>
+</div>
+<div class="aui-overlay" id="auiPanelOverlay" aria-hidden="true">
+  <div class="aui-box">
+    <button class="aui-close" type="button" data-aui-close="auiPanelOverlay">×</button>
+    <div class="section-label">// CONTROL CENTER / AUI</div>
+    <h2>УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ</h2>
+    <p class="aui-muted">Пароли пользователей не отображаются и не доступны для чтения. Хранятся только безопасные хеши.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:15px 0">
+      <input class="aui-field" id="auiUserSearch" style="max-width:360px;margin:0" placeholder="Поиск по нику или email">
+      <button class="aui-action" id="auiRefresh" type="button">ОБНОВИТЬ</button>
+    </div>
+    <div class="aui-error" id="auiPanelError" role="alert"></div>
+    <div class="aui-user-list" id="auiUsersList"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const loginOverlay = $('auiLoginOverlay');
+  const panelOverlay = $('auiPanelOverlay');
+  let adminAccessToken = null;
+  let cachedUsers = [];
+  const open = el => { el.classList.add('active'); el.setAttribute('aria-hidden','false'); };
+  const close = el => { el.classList.remove('active'); el.setAttribute('aria-hidden','true'); };
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  async function api(url, options={}) {
+    const headers = {'Content-Type':'application/json', ...(options.headers||{})};
+    if (adminAccessToken) headers['Authorization'] = 'Bearer ' + adminAccessToken;
+    const response = await fetch(url, {...options, headers, credentials:'same-origin'});
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || data.message || `Ошибка API (${response.status})`);
+    return data;
+  }
+  $('auiOpenButton').addEventListener('click', () => { $('auiPassword').value=''; $('auiLoginError').textContent=''; open(loginOverlay); });
+  document.querySelectorAll('[data-aui-close]').forEach(btn => btn.addEventListener('click', () => close($(btn.dataset.auiClose))));
+  [loginOverlay,panelOverlay].forEach(overlay => overlay.addEventListener('click', e => { if(e.target===overlay) close(overlay); }));
+  document.addEventListener('keydown', e => { if(e.key==='Escape'){close(loginOverlay);close(panelOverlay);} });
+  $('auiLoginForm').addEventListener('submit', async e => {
+    e.preventDefault(); $('auiLoginError').textContent='Проверка доступа...';
+    try {
+      const result = await api('/api/admin/access', {method:'POST',body:JSON.stringify({password:$('auiPassword').value})});
+      if (!result.accessToken) throw new Error('Сервер не вернул токен доступа.');
+      adminAccessToken = result.accessToken;
+      close(loginOverlay); open(panelOverlay); await loadUsers();
+    } catch(err) { $('auiLoginError').textContent=err.message; }
+  });
+  $('auiRefresh').addEventListener('click', loadUsers);
+  $('auiUserSearch').addEventListener('input', renderUsers);
+  async function loadUsers(){
+    $('auiPanelError').textContent='Загрузка пользователей...';
+    try { const data=await api('/api/admin/users'); cachedUsers=Array.isArray(data.users)?data.users:[]; $('auiPanelError').textContent=''; renderUsers(); }
+    catch(err){ $('auiPanelError').textContent=err.message; }
+  }
+  function renderUsers(){
+    const query=$('auiUserSearch').value.trim().toLowerCase();
+    const users=cachedUsers.filter(u=>String(u.nickname||'').toLowerCase().includes(query)||String(u.email||'').toLowerCase().includes(query));
+    const root=$('auiUsersList'); root.replaceChildren();
+    if(!users.length){root.textContent='Пользователи не найдены.';return;}
+    users.forEach(user=>{
+      const row=document.createElement('div'); row.className='aui-user';
+      const name=document.createElement('div'); name.className='aui-user-name';
+      const nick=document.createElement('strong'); nick.textContent=user.nickname||'Без ника'; name.append(nick);
+      if(user.banned){const badge=document.createElement('span');badge.className='aui-badge-ban';badge.textContent='ЧС';name.append(badge);}
+      const role=document.createElement('div'); role.className='aui-role'; role.textContent=user.role||'User';
+      const email=document.createElement('div'); email.className='aui-status'; email.textContent=user.email||'';
+      const actions=document.createElement('div');
+      const roleSelect=document.createElement('select'); roleSelect.className='aui-field'; roleSelect.style.margin='0 0 6px';
+      ['User','OSINT','Admin','Web.Dev'].forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent=r;o.selected=r===(user.role||'User');roleSelect.append(o);});
+      const roleBtn=document.createElement('button'); roleBtn.className='aui-action'; roleBtn.textContent='ВЫДАТЬ РОЛЬ';
+      roleBtn.addEventListener('click',()=>changeRole(user.id,roleSelect.value));
+      const banBtn=document.createElement('button'); banBtn.className='aui-action '+(user.banned?'':'aui-danger'); banBtn.textContent=user.banned?'РАЗБАНИТЬ':'ЗАБАНИТЬ';
+      banBtn.addEventListener('click',()=>toggleBan(user.id,!user.banned));
+      actions.append(roleSelect,roleBtn,banBtn); row.append(name,role,email,actions); root.append(row);
+    });
+  }
+  async function changeRole(id,role){
+    if(!confirm('Изменить роль пользователя?')) return;
+    try{await api('/api/admin/role',{method:'PATCH',body:JSON.stringify({userId:id,role})});await loadUsers();}
+    catch(err){$('auiPanelError').textContent=err.message;}
+  }
+  async function toggleBan(id,banned){
+    if(!confirm(banned?'Заблокировать пользователя?':'Разблокировать пользователя?')) return;
+    try{await api('/api/admin/ban',{method:'PATCH',body:JSON.stringify({userId:id,banned})});await loadUsers();}
+    catch(err){$('auiPanelError').textContent=err.message;}
+  }
+  // Reusable status marker for user lists, profiles and forum messages.
+  window.CultureOSINT = window.CultureOSINT || {};
+  window.CultureOSINT.appendBanBadge = function(container, user){
+    if(user && user.banned){const badge=document.createElement('span');badge.className='ban-badge';badge.textContent='ЧС';container.append(badge);}
+  };
+})();
+</script>
+
+</body>
+</html>
