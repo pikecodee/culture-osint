@@ -1,3 +1,4 @@
+
 import { sql } from "./_lib/db.js";
 
 import {
@@ -17,7 +18,8 @@ export default async function handler(req, res) {
                 nickname,
                 role,
                 bio,
-                avatar_url,
+                avatar,
+                banned,
                 created_at
             FROM users
             ORDER BY created_at DESC
@@ -29,7 +31,7 @@ export default async function handler(req, res) {
         });
 
     } catch (error) {
-        console.error(error);
+        console.error("Users GET error:", error);
 
         return sendJson(res, 500, {
             error: "Не удалось загрузить пользователей"
