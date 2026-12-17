@@ -1,5 +1,5 @@
-import bcrypt from "bcryptjs";
 
+import bcrypt from "bcryptjs";
 import { sql } from "../_lib/db.js";
 
 import {
@@ -25,7 +25,7 @@ export default async function handler(req, res) {
         ? body.password
         : "";
 
-    if (!validEmail(email) || !password) {
+    if (!validEmail(email) || !password || password.length > 128) {
         return sendJson(res, 400, {
             error: "Проверь email и пароль"
         });
@@ -33,7 +33,16 @@ export default async function handler(req, res) {
 
     try {
         const users = await sql`
-            SELECT *
+            SELECT
+                id,
+                nickname,
+                email,
+                password_hash,
+                role,
+                bio,
+                avatar,
+                banned,
+                created_at
             FROM users
             WHERE email = ${email}
             LIMIT 1
@@ -58,7 +67,14 @@ export default async function handler(req, res) {
             });
         }
 
+        if (user.banned) {
+            return sendJson(res, 403, {
+                error: "Ваш аккаунт заблокирован"
+            });
+        }
+
         delete user.password_hash;
+        delete user.banned;
 
         const token = await createSession(user.id);
 
@@ -69,7 +85,7 @@ export default async function handler(req, res) {
         });
 
     } catch (error) {
-        console.error(error);
+        console.error("Login error:", error);
 
         return sendJson(res, 500, {
             error: "Ошибка входа"
