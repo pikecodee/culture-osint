@@ -47,8 +47,8 @@ export default async function handler(req, res) {
         });
     }
 
-    const passwordBuffer = Buffer.from(password);
-    const expectedBuffer = Buffer.from(expected);
+    const passwordBuffer = Buffer.from(password, "utf8");
+    const expectedBuffer = Buffer.from(expected, "utf8");
 
     if (
         passwordBuffer.length !== expectedBuffer.length ||
@@ -76,7 +76,8 @@ export default async function handler(req, res) {
 
         return sendJson(res, 200, {
             ok: true,
-            message: "Доступ к AUI разрешён"
+            message: "Доступ к AUI разрешён",
+            expiresIn: 900
         });
 
     } catch (error) {
