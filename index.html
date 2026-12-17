@@ -676,6 +676,30 @@ footer span {
         scroll-behavior: auto !important;
     }
 }
+
+
+/* AUI ADMIN PANEL */
+.aui-nav-button{background:transparent;border:1px solid var(--green);color:var(--green);padding:9px 15px;cursor:pointer;font-weight:bold;letter-spacing:1px;transition:.2s}
+.aui-nav-button:hover{background:var(--green);color:#061009;box-shadow:0 0 18px #39ff8840}
+.aui-overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:1000;display:none;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(8px)}
+.aui-overlay.active{display:flex}
+.aui-box{width:min(100%,980px);max-height:90vh;overflow:auto;background:#0c120e;border:1px solid var(--border);box-shadow:0 0 45px #39ff8818;padding:24px;position:relative}
+.aui-box h2,.aui-box h3{color:var(--green);margin-bottom:16px}
+.aui-close{position:absolute;right:14px;top:10px;background:none;border:0;color:var(--muted);font-size:28px;cursor:pointer}
+.aui-field{width:100%;padding:13px;background:#080d0a;border:1px solid var(--border);color:var(--text);outline:none;margin:8px 0 14px}
+.aui-action{padding:10px 14px;border:1px solid var(--green);background:#102017;color:var(--green);cursor:pointer;margin:3px}
+.aui-action:hover{background:var(--green);color:#061009}
+.aui-danger{border-color:#ff4545;color:#ff7777}
+.aui-muted{color:var(--muted);font-size:12px;line-height:1.6}
+.aui-error{color:#ff7777;min-height:20px;margin:8px 0}
+.aui-user-list{display:grid;gap:10px;margin-top:18px}
+.aui-user{display:grid;grid-template-columns:minmax(140px,1fr) minmax(100px,150px) minmax(140px,1fr) auto;gap:10px;align-items:center;background:#101913;border:1px solid var(--border);padding:12px}
+.aui-user-name{overflow-wrap:anywhere}
+.aui-role{color:var(--green);font-size:12px}
+.aui-badge-ban,.ban-badge{display:inline-block;background:#b51f2a;color:white;border-radius:4px;padding:3px 7px;font-size:11px;font-weight:bold;margin-left:7px;vertical-align:middle}
+.aui-status{color:var(--muted);font-size:12px}
+@media(max-width:700px){.aui-user{grid-template-columns:1fr 1fr}.nav-links{align-items:center}.aui-box{padding:18px}}
+
 </style>
 </head>
 
@@ -705,6 +729,7 @@ footer span {
             <a href="#catalog">Инструменты</a>
             <a href="#guides">Инструкции</a>
             <a href="#contacts">Контакты</a>
+            <button class="aui-nav-button" id="auiOpenButton" type="button">AUI</button>
         </nav>
 
     </div>
@@ -1326,6 +1351,115 @@ searchInput.addEventListener("input", renderTools);
 renderCategories();
 renderTools();
 
+</script>
+
+
+
+<!-- AUI AUTH + ADMIN PANEL -->
+<div class="aui-overlay" id="auiLoginOverlay" aria-hidden="true">
+  <div class="aui-box" style="max-width:430px">
+    <button class="aui-close" type="button" data-aui-close="auiLoginOverlay">×</button>
+    <div class="section-label">// ADMIN ACCESS</div>
+    <h2>ПАНЕЛЬ AUI</h2>
+    <p class="aui-muted">Введите серверный пароль доступа. Доступ дополнительно проверяется по роли Admin.</p>
+    <form id="auiLoginForm">
+      <label for="auiPassword">Пароль доступа</label>
+      <input class="aui-field" id="auiPassword" type="password" autocomplete="current-password" required maxlength="200" placeholder="Введите пароль">
+      <button class="aui-action" type="submit">ВОЙТИ →</button>
+    </form>
+    <div class="aui-error" id="auiLoginError" role="alert"></div>
+  </div>
+</div>
+<div class="aui-overlay" id="auiPanelOverlay" aria-hidden="true">
+  <div class="aui-box">
+    <button class="aui-close" type="button" data-aui-close="auiPanelOverlay">×</button>
+    <div class="section-label">// CONTROL CENTER / AUI</div>
+    <h2>УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ</h2>
+    <p class="aui-muted">Пароли пользователей не отображаются и не доступны для чтения. Хранятся только безопасные хеши.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:15px 0">
+      <input class="aui-field" id="auiUserSearch" style="max-width:360px;margin:0" placeholder="Поиск по нику или email">
+      <button class="aui-action" id="auiRefresh" type="button">ОБНОВИТЬ</button>
+    </div>
+    <div class="aui-error" id="auiPanelError" role="alert"></div>
+    <div class="aui-user-list" id="auiUsersList"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const loginOverlay = $('auiLoginOverlay');
+  const panelOverlay = $('auiPanelOverlay');
+  let adminAccessToken = null;
+  let cachedUsers = [];
+  const open = el => { el.classList.add('active'); el.setAttribute('aria-hidden','false'); };
+  const close = el => { el.classList.remove('active'); el.setAttribute('aria-hidden','true'); };
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  async function api(url, options={}) {
+    const headers = {'Content-Type':'application/json', ...(options.headers||{})};
+    if (adminAccessToken) headers['Authorization'] = 'Bearer ' + adminAccessToken;
+    const response = await fetch(url, {...options, headers, credentials:'same-origin'});
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || data.message || `Ошибка API (${response.status})`);
+    return data;
+  }
+  $('auiOpenButton').addEventListener('click', () => { $('auiPassword').value=''; $('auiLoginError').textContent=''; open(loginOverlay); });
+  document.querySelectorAll('[data-aui-close]').forEach(btn => btn.addEventListener('click', () => close($(btn.dataset.auiClose))));
+  [loginOverlay,panelOverlay].forEach(overlay => overlay.addEventListener('click', e => { if(e.target===overlay) close(overlay); }));
+  document.addEventListener('keydown', e => { if(e.key==='Escape'){close(loginOverlay);close(panelOverlay);} });
+  $('auiLoginForm').addEventListener('submit', async e => {
+    e.preventDefault(); $('auiLoginError').textContent='Проверка доступа...';
+    try {
+      const result = await api('/api/admin/access', {method:'POST',body:JSON.stringify({password:$('auiPassword').value})});
+      if (!result.accessToken) throw new Error('Сервер не вернул токен доступа.');
+      adminAccessToken = result.accessToken;
+      close(loginOverlay); open(panelOverlay); await loadUsers();
+    } catch(err) { $('auiLoginError').textContent=err.message; }
+  });
+  $('auiRefresh').addEventListener('click', loadUsers);
+  $('auiUserSearch').addEventListener('input', renderUsers);
+  async function loadUsers(){
+    $('auiPanelError').textContent='Загрузка пользователей...';
+    try { const data=await api('/api/admin/users'); cachedUsers=Array.isArray(data.users)?data.users:[]; $('auiPanelError').textContent=''; renderUsers(); }
+    catch(err){ $('auiPanelError').textContent=err.message; }
+  }
+  function renderUsers(){
+    const query=$('auiUserSearch').value.trim().toLowerCase();
+    const users=cachedUsers.filter(u=>String(u.nickname||'').toLowerCase().includes(query)||String(u.email||'').toLowerCase().includes(query));
+    const root=$('auiUsersList'); root.replaceChildren();
+    if(!users.length){root.textContent='Пользователи не найдены.';return;}
+    users.forEach(user=>{
+      const row=document.createElement('div'); row.className='aui-user';
+      const name=document.createElement('div'); name.className='aui-user-name';
+      const nick=document.createElement('strong'); nick.textContent=user.nickname||'Без ника'; name.append(nick);
+      if(user.banned){const badge=document.createElement('span');badge.className='aui-badge-ban';badge.textContent='ЧС';name.append(badge);}
+      const role=document.createElement('div'); role.className='aui-role'; role.textContent=user.role||'User';
+      const email=document.createElement('div'); email.className='aui-status'; email.textContent=user.email||'';
+      const actions=document.createElement('div');
+      const roleSelect=document.createElement('select'); roleSelect.className='aui-field'; roleSelect.style.margin='0 0 6px';
+      ['User','OSINT','Admin','Web.Dev'].forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent=r;o.selected=r===(user.role||'User');roleSelect.append(o);});
+      const roleBtn=document.createElement('button'); roleBtn.className='aui-action'; roleBtn.textContent='ВЫДАТЬ РОЛЬ';
+      roleBtn.addEventListener('click',()=>changeRole(user.id,roleSelect.value));
+      const banBtn=document.createElement('button'); banBtn.className='aui-action '+(user.banned?'':'aui-danger'); banBtn.textContent=user.banned?'РАЗБАНИТЬ':'ЗАБАНИТЬ';
+      banBtn.addEventListener('click',()=>toggleBan(user.id,!user.banned));
+      actions.append(roleSelect,roleBtn,banBtn); row.append(name,role,email,actions); root.append(row);
+    });
+  }
+  async function changeRole(id,role){
+    if(!confirm('Изменить роль пользователя?')) return;
+    try{await api('/api/admin/role',{method:'PATCH',body:JSON.stringify({userId:id,role})});await loadUsers();}
+    catch(err){$('auiPanelError').textContent=err.message;}
+  }
+  async function toggleBan(id,banned){
+    if(!confirm(banned?'Заблокировать пользователя?':'Разблокировать пользователя?')) return;
+    try{await api('/api/admin/ban',{method:'PATCH',body:JSON.stringify({userId:id,banned})});await loadUsers();}
+    catch(err){$('auiPanelError').textContent=err.message;}
+  }
+  // Reusable status marker for user lists, profiles and forum messages.
+  window.CultureOSINT = window.CultureOSINT || {};
+  window.CultureOSINT.appendBanBadge = function(container, user){
+    if(user && user.banned){const badge=document.createElement('span');badge.className='ban-badge';badge.textContent='ЧС';container.append(badge);}
+  };
+})();
 </script>
 
 </body>
