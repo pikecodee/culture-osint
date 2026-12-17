@@ -1,3 +1,4 @@
+
 import { sql } from "./_lib/db.js";
 
 import {
@@ -16,15 +17,13 @@ export default async function handler(req, res) {
 
     const user = await requireUser(req, res, sql);
 
-    if (!user) {
-        return;
-    }
+    if (!user) return;
 
     const body = getBody(req);
 
     const nickname = cleanText(body.nickname, 24);
     const bio = cleanText(body.bio, 500);
-    const avatar = cleanText(body.avatar_url, 500);
+    const avatar = cleanText(body.avatar, 500);
 
     if (!/^[\p{L}\p{N}_-]{3,24}$/u.test(nickname)) {
         return sendJson(res, 400, {
@@ -44,7 +43,7 @@ export default async function handler(req, res) {
             SET
                 nickname = ${nickname},
                 bio = ${bio},
-                avatar_url = ${avatar}
+                avatar = ${avatar}
             WHERE id = ${user.id}
             RETURNING
                 id,
@@ -52,7 +51,8 @@ export default async function handler(req, res) {
                 email,
                 role,
                 bio,
-                avatar_url,
+                avatar,
+                banned,
                 created_at
         `;
 
@@ -67,7 +67,7 @@ export default async function handler(req, res) {
             });
         }
 
-        console.error(error);
+        console.error("Profile update error:", error);
 
         return sendJson(res, 500, {
             error: "Не удалось сохранить профиль"
