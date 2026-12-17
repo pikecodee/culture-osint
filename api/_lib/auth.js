@@ -1,3 +1,4 @@
+
 import { SignJWT, jwtVerify } from "jose";
 
 const COOKIE_NAME = "culture_session";
@@ -16,13 +17,11 @@ function getSecret() {
 export function sendJson(res, status, data) {
     res.status(status);
     res.setHeader("Content-Type", "application/json; charset=utf-8");
-
     return res.end(JSON.stringify(data));
 }
 
 export function methodNotAllowed(res, methods) {
     res.setHeader("Allow", methods.join(", "));
-
     return sendJson(res, 405, {
         error: "Метод не поддерживается"
     });
@@ -35,10 +34,7 @@ export function getBody(req) {
 }
 
 export function cleanText(value, maxLength) {
-    if (typeof value !== "string") {
-        return "";
-    }
-
+    if (typeof value !== "string") return "";
     return value.trim().slice(0, maxLength);
 }
 
@@ -49,13 +45,10 @@ export function validEmail(email) {
 }
 
 export function validAvatar(value) {
-    if (!value) {
-        return true;
-    }
+    if (!value) return true;
 
     try {
         const url = new URL(value);
-
         return url.protocol === "https:"
             && !url.username
             && !url.password;
@@ -66,11 +59,9 @@ export function validAvatar(value) {
 
 export async function createSession(userId) {
     return new SignJWT({
-        sub: userId
+        sub: String(userId)
     })
-        .setProtectedHeader({
-            alg: "HS256"
-        })
+        .setProtectedHeader({ alg: "HS256" })
         .setIssuedAt()
         .setExpirationTime("7d")
         .sign(getSecret());
@@ -97,7 +88,6 @@ export async function requireUser(req, res, sql) {
         sendJson(res, 401, {
             error: "Необходимо войти в аккаунт"
         });
-
         return null;
     }
 
@@ -111,7 +101,8 @@ export async function requireUser(req, res, sql) {
                 email,
                 role,
                 bio,
-                avatar_url,
+                avatar,
+                banned,
                 created_at
             FROM users
             WHERE id = ${payload.sub}
@@ -122,17 +113,27 @@ export async function requireUser(req, res, sql) {
             sendJson(res, 401, {
                 error: "Пользователь не найден"
             });
-
             return null;
         }
 
-        return users[0];
+        const user = users[0];
 
-    } catch {
+        if (user.banned) {
+            clearSessionCookie(res);
+            sendJson(res, 403, {
+                error: "Ваш аккаунт заблокирован"
+            });
+            return null;
+        }
+
+        return user;
+
+    } catch (error) {
+        if (res.headersSent) return null;
+
         sendJson(res, 401, {
             error: "Сессия недействительна или истекла"
         });
-
         return null;
     }
 }
